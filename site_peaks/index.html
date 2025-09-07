@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagamento Peaks</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      height: 100vh; 
+      background: #f5f5f5; 
+    }
+    .container { 
+      background: #fff; 
+      padding: 30px; 
+      border-radius: 10px; 
+      box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+      width: 300px; 
+      text-align: center; 
+    }
+    input { 
+      width: 100%; 
+      padding: 10px; 
+      margin: 10px 0; 
+      border: 1px solid #ccc; 
+      border-radius: 5px; 
+    }
+    button { 
+      padding: 10px 20px; 
+      background: #4CAF50; 
+      color: #fff; 
+      border: none; 
+      border-radius: 5px; 
+      cursor: pointer; 
+      font-size: 16px;
+    }
+    button:hover { background: #45a049; }
+    .message { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Pagamento R$29,90</h2>
+    <input type="text" id="name" placeholder="Nome completo" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <button id="payBtn">Pagar</button>
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    const payBtn = document.getElementById('payBtn');
+    const message = document.getElementById('message');
+
+    payBtn.addEventListener('click', async () => {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+
+      if(!name || !email) {
+        message.textContent = 'Preencha todos os campos!';
+        message.style.color = 'red';
+        return;
+      }
+
+      const payload = {
+        api_key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NTQ3NzQwNTZ9.ftlvgvP6X7qPJIT9prvt1paNTPOAr2mNuwxKypFewpM",
+        value: 29.90,
+        name: name,
+        email: email,
+        description: "Pagamento do site",
+        webhook_url: "https://seuwebhook.com/",
+        metadata: {
+          produto: "Pagamento único R$29,90"
+        }
+      };
+
+      try {
+        const response = await fetch('https://api.wepay.com/peaks', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if(response.status === 201) {
+          message.textContent = 'Pagamento gerado com sucesso!';
+          message.style.color = 'green';
+        } else {
+          const data = await response.json();
+          message.textContent = `Erro: ${data.message || 'Tente novamente'}`;
+          message.style.color = 'red';
+        }
+      } catch (err) {
+        message.textContent = 'Erro de conexão, tente novamente.';
+        message.style.color = 'red';
+      }
+    });
+  </script>
+</body>
+</html>
